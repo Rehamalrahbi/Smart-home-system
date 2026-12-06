@@ -1,0 +1,17 @@
+class DoorLock : public Device {
+private:
+    bool locked;
+    int pin;
+public:
+    DoorLock(string n, int p) : Device(n), locked(true), pin(p) {}
+
+    void lock() { locked = true; }
+
+    bool unlock(int entered) {
+        if (entered == pin) {
+            locked = false;
+            return true;
+        }
+        return false;
+    }
+};
