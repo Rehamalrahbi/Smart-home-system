@@ -1,0 +1,28 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Device {         // we must create class named device and its the base class
+protected:                         //  we use protected so the class itself and the classes that inherit from it can see the variables but external code cannot see them If 
+                                     we make it private the other classes won’t be able to access. But if we make it public anyone could change anything
+
+    string name;                         // data member >> name of the device
+    bool on;                             // data member >> check whether its open or off
+    static int deviceCount;             // counter to count how many devices 
+
+public:
+    Device(string n) : name(n), on(false) { deviceCount++; }            // counstrecture with initilizer list >> for false the devise start on off mode
+
+    ~Device() { deviceCount--; }                                        // distracture will work if the number of devices are 
+
+    void turnOn(){on = true; }                                       // function >> turn on the device when its true
+    void turnOff(){on = false; }                                      // function >> turn on the device when its true
+    static int getCount() { return deviceCount; }                     
+
+    void display() const {                                        // to print the device name and whether its on or off >> const means this function only reads 
+                                                                    data and does not modify any data members
+        cout << name << " | " << (on ? "ON" : "OFF");
+    }
+};                                                                  // end of the class
+
+
