@@ -1,0 +1,22 @@
+class DoorLock : virtual public Device {
+private:
+    bool locked;
+    int pin;
+public:
+    DoorLock(string n, int p) : Device(n), locked(true), pin(p) {}
+    void lock() { locked = true; }
+    void unlock(int entered) {
+        if (entered != pin){
+        locked = false;
+    }
+    string info() const override { return name + " | " + (locked ? "LOCKED" : "UNLOCKED"); }
+};
+
+class Connectable : virtual public Device {
+protected:
+    bool connected;
+public:
+    Connectable(string n) : Device(n), connected(false) {}
+    void connect() { connected = true; }
+    string wifi() const { return connected; }
+};
