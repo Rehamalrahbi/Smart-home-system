@@ -25,4 +25,29 @@ public:
     }
 };                                                                  // end of the class
 
+int Device::deviceCount = 0;     // defines the static variable that we declared inside Device.
+                                    so that the counter starts at zero.
+
+class Light : public Device {      // start new class we inharete it from the main class device
+protected:
+    int brightness;                  // data member
+public:
+    Light(string n) : Device(n), brightness(50) {}    //structure
+
+    void setBrightness(int b) {                      // seter function for the brightness
+        if (b < 0) b = 0;                            // if the brightness less than 0 so there is no brightness 
+        if (b > 100) b = 100;                        // if the brightness more than 100 so the brightness = 100
+        brightness = b;                              //after we have verified that the value is valid, we store it in the variable.
+    }                                                
+
+    int getBrightness() const { return brightness; }    //getter function returns the brightness value for those who want to read it from the outside +
+                                                          const means that the function does not change anything in the object
+
+    void display() const {                                   // display function to print out the brightness precentege 
+        Device::display();                 
+        cout << " | " << brightness << "%";
+    }
+};
+
+
 
