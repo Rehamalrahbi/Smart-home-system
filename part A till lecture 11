@@ -49,5 +49,18 @@ public:
     }
 };
 
+class ColorLight : public Light {                    // class for the color of the light , we inharate it from the class light (miltilevel inheretance)
+private:                                            // no need to put it public or protected because no class will gonna inharate from it
+string color;                                       // data member
+public:                                              // we put it public so anyone can use the one below it
+    ColorLight(string n, string c) : Light(n), color(c) {}   // constructor + initilazer list
+
+    void display() const {                                   // function to print out + const means that the function does not change anything in the object
+        Light::display();                                       //Scope resolution We call the of the Light class
+        cout << " | " << color;
+    }
+};
+
+
 
 
