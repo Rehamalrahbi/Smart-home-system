@@ -9,7 +9,6 @@ public:
         if (entered != pin){
         locked = false;
     }
-    string info() const override { return name + " | " + (locked ? "LOCKED" : "UNLOCKED"); }
 };
 
 class Connectable : virtual public Device {
