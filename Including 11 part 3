@@ -19,3 +19,15 @@ public:
     void connect() { connected = true; }
     string wifi() const { return connected; }
 };
+
+class SmartDoorLock: public DoorLock, public Connectable {
+public:
+    SmartDoorLock(string n, int p) : Device(n), DoorLock(n, p), Connectable(n) {}
+
+    void unlock(int entered) {
+        if (!connected) 
+		cout<< "Door is not connected to WiFi";
+        DoorLock::unlock(entered);            
+    }
+    string info() const { return DoorLock::info() + wifi(); }
+};
