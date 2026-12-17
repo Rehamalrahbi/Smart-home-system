@@ -1,0 +1,169 @@
+class DoorLock : virtual public Device {
+private:
+    bool locked;
+    int pin;
+public:
+    DoorLock(string n, int p) : Device(n), locked(true), pin(p) {}
+    void lock() { locked = true; }
+    void unlock(int entered) {
+        if (entered != pin)
+            throw invalid_argument("Wrong PIN");          //throw door stays locked
+        locked = false;
+    }
+    string status() const { return name + " | " + (locked ? "LOCKED" : "UNLOCKED"); }
+};
+
+class Connectable : virtual public Device {
+protected:
+    bool connected;
+public:
+    Connectable(string n) : Device(n), connected(false) {}
+    void connect() { connected = true; }
+    string wifi() const { return connected ? "WiFi: ON" : "WiFi: OFF"; }
+};
+
+
+class SmartDoorLock final : public DoorLock, public Connectable {
+public:
+    SmartDoorLock(string n, int p) : Device(n), DoorLock(n, p), Connectable(n) {}
+
+    void unlock(int entered) {
+        if (!connected)
+            throw runtime_error("Door is not connected to WiFi");   // L16: throw
+        DoorLock::unlock(entered);            // may throw invalid_argument
+    }
+    string status() const { return DoorLock::status() + " | " + wifi(); }
+};
+
+
+class SecuritySystem {
+private:
+    SmartDoorLock frontDoor;		//Composition
+    bool armed;
+public:
+    SecuritySystem(int pin) : frontDoor("Front Door", pin), armed(false) {}
+    SmartDoorLock& getDoor() { return frontDoor; }
+    void connectDoor() { frontDoor.connect(); }
+    void arm() { frontDoor.lock(); armed = true; }
+    void disarm(int pin) {
+        frontDoor.unlock(pin);                // if this throws, armed stays true
+        armed = false;
+    }
+    void report() const {
+        cout << "Security: " << (armed? "ARMED" : "DISARMED") << "\n"
+             << frontDoor.status() << endl;
+    }
+};
+
+class SmartHome {
+private:
+    ColorLight living, bedroom;               //Composition
+    SecuritySystem security;
+
+    void checkBrightness(int b) const {
+        if (b < 0 and b > 100){
+            throw invalid_argument("Brightness must be between 0 and 100");}  //throw
+    }
+public:
+    SmartHome(int pin) : living("Living Room", "White"),
+    bedroom("Bedroom", "White"), security(pin) {} //Constructor
+
+    void arm(){
+		 security.arm(); }
+    void connectDoor() { 
+		security.connectDoor(); }
+
+    void unlockDoor(int pin) {
+        try {
+            security.disarm(pin);
+        } catch (const exception& e) {
+            cout << "[log] " << e.what() << endl;
+            throw;                            //rethrow to main
+        }
+    }
+
+        
+    void setBrightness(string room, int b) {          //the room name decides which light changes
+        checkBrightness(b);
+        if (room == "bedroom") bedroom.setBrightness(b);
+        else                   living.setBrightness(b);
+    }
+
+    void showDevice(int n) {
+        switch (n) {
+        case 0: living.display(); 
+		cout << endl;
+		break;
+        case 1: bedroom.display();
+		cout << endl;
+		break;
+        case 2: cout << security.getDoor().status() << endl;
+		break;
+        default:
+		throw out_of_range("No device with that number");   //throw to expect an error 
+        }
+    }
+
+    void report() const {
+        cout << "Report" << endl;
+        living.display();    cout << endl;
+        bedroom.display();   cout << endl;
+        security.report();
+        cout << "Devices alive: " << Device::getCount() << endl;
+    }
+};
+
+int main() {
+    SmartHome home(1234);
+    int choice;
+
+    cout << "\n1. Arm  2. Unlock  3. Connect WiFi  4. Living brightness\n"
+         << "5. Bedroom brightness  6. Report  7. Show device #\nChoice: ";
+    cin >> choice;
+
+    try { 														//We use try, throw and catch to handle expected errors
+        switch (choice) {
+        case 1: home.arm(); cout << "Armed." << endl; break;
+        case 2: {
+            int pin;
+            cout << "PIN: ";
+            cin >> pin;
+            home.unlockDoor(pin);
+            cout << "Unlocked." << endl;
+            break;
+        }
+        case 3: home.connectDoor(); cout << "Connected." << endl; break;
+        case 4: case 5: {
+            int b;
+            cout << "Brightness (0-100): ";
+            cin >> b;
+            if (choice == 4) home.setBrightness(b);
+            else             home.setBrightness("bedroom", b);
+            break;
+        }
+        case 6: home.report(); break;
+        case 7: {
+            int n;
+            cout << "Device number (0-2): ";
+            cin >> n;
+            home.showDevice(n);
+            break;
+        }
+        default: throw invalid_argument("Menu choice must be 1-7");
+        }
+    }
+    catch (const out_of_range&) {
+        cout << "No device with that number." << endl;
+    }
+    catch (const invalid_argument& e) {
+        cout << "Invalid value: " << e.what() << endl;
+    }
+    catch (const runtime_error& e) {
+        cout << "Cannot do that: " << e.what() << endl;
+    }
+    catch (const exception& e) {
+        cout << "Error: " << e.what() << endl;
+    }
+
+    return 0;
+}
