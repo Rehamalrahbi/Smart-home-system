@@ -29,7 +29,7 @@ public:
 
     void unlock(int entered) {
         if (!connected)
-            throw runtime_error("Door is not connected to WiFi");   // L16: throw
+            throw runtime_error("Door is not connected to WiFi");   //throw
         DoorLock::unlock(entered);            // may throw invalid_argument
     }
     string status() const { return DoorLock::status() + " | " + wifi(); }
