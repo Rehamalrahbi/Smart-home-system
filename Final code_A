@@ -1,0 +1,76 @@
+#include <iostream>
+#include <string>
+#include <stdexcept>                          // exception classes (Lecture 16)
+using namespace std;
+ 
+// =====================  PERSON A  =====================
+// ---------- Base class (Inheritance 1) ----------
+class Device {
+protected:                                    // derived classes can use name and on
+    string name;
+    bool on;
+public:
+    Device(string n) : name(n), on(false) {   // constructor
+        cout << "  [+] Device created: " << name << endl;
+    }
+    ~Device() {                               // destructor
+        cout << "  [-] Device destroyed: " << name << endl;
+    }
+ 
+    void turnOn()  { on = true; }             // setters
+    void turnOff() { on = false; }
+    bool isOn() const { return on; }          // getters
+    string getName() const { return name; }
+ 
+    void display() const {
+        cout << name << " | ";
+        if (on) cout << "ON";
+        else    cout << "OFF";
+    }
+};
+ 
+// ---------- Light inherits from Device (Inheritance 1) ----------
+class Light : public Device {
+private:
+    int brightness;                           // private: can only change through setBrightness (encapsulation)
+public:
+    Light(string n) : Device(n), brightness(50) {
+        cout << "  [+] Light part ready" << endl;
+    }
+    ~Light() {
+        cout << "  [-] Light part destroyed" << endl;
+    }
+ 
+    void setBrightness(int b) {
+        if (b < 0 || b > 100)
+            throw invalid_argument("Brightness must be between 0 and 100");   // exception
+        brightness = b;
+    }
+    int getBrightness() const { return brightness; }
+ 
+    void display() const {
+        Device::display();                    // scope resolution: call the parent's display
+        cout << " | " << brightness << "%";
+    }
+};
+ 
+// ---------- ColorLight inherits from Light (Inheritance 2: multilevel) ----------
+// Device -> Light -> ColorLight
+class ColorLight : public Light {
+private:
+    string color;
+public:
+    ColorLight(string n, string c) : Light(n), color(c) {   // constructor chain
+        cout << "  [+] ColorLight part ready" << endl;
+    }
+    ~ColorLight() {
+        cout << "  [-] ColorLight part destroyed" << endl;
+    }
+ 
+    string getColor() const { return color; }
+ 
+    void display() const {
+        Light::display();
+        cout << " | " << color;
+    }
+};
