@@ -115,55 +115,58 @@ public:
 
 int main() {
     SmartHome home(1234);
-    int choice;
+    int choice = -1;
 
-    cout << "\n1. Arm  2. Unlock  3. Connect WiFi  4. Living brightness\n"
-         << "5. Bedroom brightness  6. Report  7. Show device #\nChoice: ";
-    cin >> choice;
+    do {                                                                  //we used a loop so we can keep editing the menu
+        cout << "\n1. Arm  2. Unlock  3. Connect WiFi  4. Living brightness\n"
+             << "5. Bedroom brightness  6. Report  7. Show device #  0. Exit\nChoice: ";
+        cin >> choice;
 
-    try { 														//We use try, throw and catch to handle expected errors
-        switch (choice) {
-        case 1: home.arm(); cout << "Armed." << endl; break;
-        case 2: {
-            int pin;
-            cout << "PIN: ";
-            cin >> pin;
-            home.unlockDoor(pin);
-            cout << "Unlocked." << endl;
-            break;
+        try {                                                             
+            switch (choice) {                                             
+            case 1: home.arm(); cout << "Armed." << endl; break;
+            case 2: {
+                int pin;
+                cout << "PIN: ";
+                cin >> pin;
+                home.unlockDoor(pin);
+                cout << "Unlocked." << endl;
+                break;
+            }
+            case 3: home.connectDoor(); cout << "Connected." << endl; break;
+            case 4: case 5: {
+                int b;
+                cout << "Brightness (0-100): ";
+                cin >> b;
+                if (choice == 4) home.setBrightness("living", b);         // L2: if
+                else             home.setBrightness("bedroom", b);
+                break;
+            }
+            case 6: home.report(); break;
+            case 7: {
+                int n;
+                cout << "Device number (0-2): ";
+                cin >> n;
+                home.showDevice(n);
+                break;
+            }
+            case 0: break;
+            default: throw invalid_argument("Menu choice must be 0-7");
+            }
         }
-        case 3: home.connectDoor(); cout << "Connected." << endl; break;
-        case 4: case 5: {
-            int b;
-            cout << "Brightness (0-100): ";
-            cin >> b;
-            if (choice == 4) home.setBrightness(b);
-            else             home.setBrightness("bedroom", b);
-            break;
+        catch (const out_of_range&) {                                     
+            cout << "No device with that number." << endl;
         }
-        case 6: home.report(); break;
-        case 7: {
-            int n;
-            cout << "Device number (0-2): ";
-            cin >> n;
-            home.showDevice(n);
-            break;
+        catch (const invalid_argument& e) {
+            cout << "Invalid value: " << e.what() << endl;
         }
-        default: throw invalid_argument("Menu choice must be 1-7");
+        catch (const runtime_error& e) {
+            cout << "Cannot do that: " << e.what() << endl;
         }
-    }
-    catch (const out_of_range&) {
-        cout << "No device with that number." << endl;
-    }
-    catch (const invalid_argument& e) {
-        cout << "Invalid value: " << e.what() << endl;
-    }
-    catch (const runtime_error& e) {
-        cout << "Cannot do that: " << e.what() << endl;
-    }
-    catch (const exception& e) {
-        cout << "Error: " << e.what() << endl;
-    }
+        catch (const exception& e) {                                      
+            cout << "Error: " << e.what() << endl;
+        }
+    } while (choice != 0);
 
     return 0;
 }
