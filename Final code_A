@@ -3,8 +3,6 @@
 #include <stdexcept>                          // exception classes (Lecture 16)
 using namespace std;
  
-// =====================  PERSON A  =====================
-// ---------- Base class (Inheritance 1) ----------
 class Device {
 protected:                                    // derived classes can use name and on
     string name;
@@ -29,7 +27,6 @@ public:
     }
 };
  
-// ---------- Light inherits from Device (Inheritance 1) ----------
 class Light : public Device {
 private:
     int brightness;                           // private: can only change through setBrightness (encapsulation)
@@ -54,8 +51,6 @@ public:
     }
 };
  
-// ---------- ColorLight inherits from Light (Inheritance 2: multilevel) ----------
-// Device -> Light -> ColorLight
 class ColorLight : public Light {
 private:
     string color;
