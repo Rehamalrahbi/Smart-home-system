@@ -14,7 +14,7 @@ public:
         cout << "  [+] Device created: " << name << endl;
     }
     ~Device() { // destructor
-    count --+;
+    count --;
         cout << "  [-] Device destroyed: " << name << endl;
     }
    static int getCount() { return count; }
