@@ -61,7 +61,7 @@ private:
     SecuritySystem security;
 
     void checkBrightness(int b) const {
-        if (b < 0 and b > 100){
+        if (b < 0 or b > 100){
             throw invalid_argument("Brightness must be between 0 and 100");}  //throw
     }
 public:
