@@ -7,6 +7,8 @@ class Device {
 protected:                                    // derived classes can use name and on
     string name;
     bool on;
+    static int count; 
+    
 public:
     Device(string n) : name(n), on(false) {   // constructor
         cout << "  [+] Device created: " << name << endl;
@@ -14,7 +16,7 @@ public:
     ~Device() {                               // destructor
         cout << "  [-] Device destroyed: " << name << endl;
     }
- 
+   static int getCount() { return count; }
     void turnOn()  { on = true; }             // setters
     void turnOff() { on = false; }
     bool isOn() const { return on; }          // getters
@@ -26,7 +28,7 @@ public:
         else    cout << "OFF";
     }
 };
- 
+int Device::count = 0; 
 class Light : public Device {
 private:
     int brightness;                           // private: can only change through setBrightness (encapsulation)
