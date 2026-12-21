@@ -13,7 +13,8 @@ public:
     Device(string n) : name(n), on(false) {   // constructor
         cout << "  [+] Device created: " << name << endl;
     }
-    ~Device() {                               // destructor
+    ~Device() { // destructor
+    count --+;
         cout << "  [-] Device destroyed: " << name << endl;
     }
    static int getCount() { return count; }
